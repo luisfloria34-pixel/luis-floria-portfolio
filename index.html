@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luis Floria — Builder · Developer · Founder</title>
+  <meta name="description" content="16-year-old founder and developer from Germany. Building apps, AI tools, and brands that scale.">
+  <meta property="og:title" content="Luis Floria — Builder · Developer · Founder">
+  <meta property="og:description" content="16. Germany. Romanian / Italian. Building the future.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://luisfloria.dev">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Luis Floria — Builder · Developer · Founder">
+  <meta name="twitter:description" content="16-year-old founder and developer from Germany. Building apps, AI tools, and brands that scale.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%230a0a0a'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='13' fill='%232962FF'>LF</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Barlow+Condensed:wght@700;800;900&display=swap');
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --black: #0a0a0a;
+      --white: #E5E5E5;
+      --blue:  #00218C;
+      --accent:#2962FF;
+      --gray:  #666;
+    }
+    html { scroll-behavior: auto; }
+    body { background:var(--black); color:var(--white); font-family:'Inter',sans-serif; overflow-x:hidden; }
+
+    /* PROGRESS */
+    .scroll-progress { position:fixed; top:0; left:0; height:1px; background:var(--accent); z-index:200; width:0; transition:width .1s linear; }
+
+    /* NAV */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:100;
+      display:flex; justify-content:space-between; align-items:center; padding:24px 48px;
+    }
+    nav::after {
+      content:''; position:absolute; top:0; left:0; right:0; height:180px; z-index:-1; pointer-events:none;
+      background:linear-gradient(to bottom,rgba(10,10,10,1) 10%,rgba(10,10,10,.8) 50%,transparent 100%);
+    }
+    .nav-logo {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:13px;
+      letter-spacing:.2em; text-transform:uppercase; color:var(--white); opacity:.9;
+      cursor:pointer; user-select:none;
+    }
+    .nav-right { display:flex; gap:32px; align-items:center; }
+    .nav-right a {
+      font-size:11px; letter-spacing:.15em; text-transform:uppercase;
+      color:var(--white); text-decoration:none; opacity:.6; transition:opacity .3s;
+    }
+    .nav-right a:hover { opacity:1; }
+    .nav-right a.nav-active { opacity:1; color:var(--accent); }
+    .nav-cta {
+      border:1px solid rgba(229,229,229,.3); padding:8px 20px;
+      color:var(--white) !important; opacity:1 !important;
+      transition:background .3s,border-color .3s !important;
+    }
+    .nav-cta.nav-active { border-color:var(--accent) !important; color:var(--accent) !important; }
+    .nav-cta:hover { background:var(--accent); border-color:var(--accent); color:#fff !important; }
+
+    /* HAMBURGER */
+    .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; padding:4px; background:none; border:none; z-index:200; }
+    .hamburger span { display:block; width:22px; height:1.5px; background:var(--white); transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .25s; transform-origin:center; }
+    .hamburger.open span:nth-child(1) { transform:translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform:translateY(-6.5px) rotate(-45deg); }
+
+    /* CANVAS */
+    #canvas-wrapper { position:fixed; top:0; left:0; width:100%; height:100vh; z-index:1; pointer-events:none; }
+    #vignette-overlay {
+      position:fixed; top:0; left:0; width:100%; height:100%; z-index:2; pointer-events:none;
+      background:radial-gradient(ellipse 75% 65% at 50% 55%,transparent 35%,rgba(10,10,10,.3) 58%,rgba(10,10,10,.72) 80%,#0a0a0a 100%);
+    }
+    #three-canvas { width:100%; height:100%; display:block; }
+
+    /* SCROLL CONTAINER */
+    #scroll-container { position:relative; z-index:10; pointer-events:none; }
+    .section { min-height:110vh; display:flex; align-items:flex-end; padding:0 48px 80px; pointer-events:none; position:relative; }
+
+    /* HERO */
+    #section-hero { align-items:flex-end; min-height:100vh; }
+    #section-cta  { min-height:100vh; }
+    .hero-headline {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900;
+      font-size:clamp(64px,13vw,200px); line-height:.88;
+      letter-spacing:-.02em; text-transform:uppercase; color:var(--white); user-select:none;
+    }
+    .hero-headline .line { display:block; }
+    .hero-headline .stroke { -webkit-text-stroke:1px var(--white); color:transparent; }
+    .hero-sub {
+      position:absolute; right:48px; bottom:80px;
+      text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:0;
+    }
+    .hero-sub p { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--gray); line-height:2; }
+    .hero-sub .tag { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:.2em; color:var(--accent); }
+    .scroll-indicator { display:flex; flex-direction:row; align-items:center; gap:10px; pointer-events:none; margin-top:20px; }
+    .scroll-indicator span { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gray); }
+    .scroll-line { width:40px; height:1px; background:linear-gradient(to left,var(--accent),transparent); animation:scrollPulse 2s ease-in-out infinite; }
+    @keyframes scrollPulse { 0%,100%{opacity:.4;transform:scaleX(1)} 50%{opacity:1;transform:scaleX(1.2)} }
+
+    /* LOAD ANIMATIONS */
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+    @keyframes slideInR { from{opacity:0;transform:translateX(24px)} to{opacity:1;transform:translateX(0)} }
+    nav .nav-logo { animation:fadeDown .7s cubic-bezier(.16,1,.3,1) .2s both; }
+    @media (min-width:769px) { nav .nav-right { animation:fadeDown .7s cubic-bezier(.16,1,.3,1) .35s both; } }
+    .hero-headline .line:nth-child(1) { animation:fadeUp .9s cubic-bezier(.16,1,.3,1) .55s both; }
+    .hero-headline .line:nth-child(2) { animation:fadeUp .9s cubic-bezier(.16,1,.3,1) .72s both; }
+    .hero-sub       { animation:slideInR .8s cubic-bezier(.16,1,.3,1) .95s both; }
+    .scroll-indicator { animation:fadeIn .8s ease 1.3s both; }
+    @media (prefers-reduced-motion:reduce) { nav .nav-logo,nav .nav-right,.hero-headline .line,.hero-sub,.scroll-indicator{animation:none} }
+
+    /* SHARED SECTION STYLES */
+    .section-tag {
+      font-size:10px; letter-spacing:.25em; text-transform:uppercase;
+      color:var(--accent); margin-bottom:20px; display:flex; align-items:center; gap:12px;
+    }
+    .section-tag::before { content:''; width:24px; height:1px; background:var(--accent); }
+    .section-title {
+      font-family:'Barlow Condensed',sans-serif; font-size:clamp(40px,6vw,80px);
+      font-weight:800; text-transform:uppercase; line-height:.92; letter-spacing:-.01em; margin-bottom:32px;
+    }
+    .section-body { font-size:14px; line-height:1.8; color:rgba(229,229,229,.55); max-width:380px; margin-bottom:40px; }
+
+    /* ABOUT */
+    #section-about { align-items:center; }
+    .about-content { max-width:480px; }
+    .stat-row { display:flex; gap:40px; margin-top:40px; padding-top:40px; border-top:1px solid rgba(229,229,229,.08); }
+    .stat { display:flex; flex-direction:column; gap:4px; }
+    .stat-val { font-family:'Barlow Condensed',sans-serif; font-size:36px; font-weight:700; letter-spacing:-.02em; color:var(--white); }
+    .stat-label { font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--gray); }
+
+    /* PROJECTS */
+    #section-projects { align-items:flex-end; }
+    .projects-wrapper { width:100%; }
+    .projects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:2px; margin-top:40px; max-width:800px; }
+    .project-card {
+      background:rgba(6,6,6,.8); border:1px solid rgba(229,229,229,.06);
+      padding:28px 24px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+      transition:border-color .3s,background .3s; position:relative; overflow:hidden;
+      will-change:transform;
+    }
+    .project-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:var(--accent); opacity:0; transition:opacity .3s; }
+    .project-card:hover { border-color:rgba(41,98,255,.3); background:rgba(8,8,24,.85); }
+    .project-card:hover::before { opacity:1; }
+    .project-num { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.2em; color:var(--accent); margin-bottom:12px; }
+    .project-name { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:800; text-transform:uppercase; letter-spacing:.02em; margin-bottom:6px; }
+    .project-cat { font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+    .project-desc { font-size:11px; line-height:1.7; color:rgba(229,229,229,.45); margin-bottom:16px; }
+    .project-status { display:inline-flex; align-items:center; gap:6px; font-size:9px; letter-spacing:.15em; text-transform:uppercase; color:var(--gray); }
+    .project-status::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--gray); }
+    .project-status.live  { color:#00d084; }
+    .project-status.live::before  { background:#00d084; box-shadow:0 0 6px #00d08488; }
+    .project-status.dev   { color:var(--accent); }
+    .project-status.dev::before   { background:var(--accent); }
+    .project-link { position:absolute; top:20px; right:20px; opacity:0; transition:opacity .3s; pointer-events:all; }
+    .project-card:hover .project-link { opacity:1; }
+    .project-link a { font-size:9px; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); text-decoration:none; }
+    .project-link a:hover { color:var(--white); }
+
+    /* SERVICES */
+    #section-services { align-items:center; justify-content:flex-end; }
+    .services-content { max-width:500px; text-align:right; }
+    .services-list { list-style:none; margin-top:32px; }
+    .services-list li { display:flex; justify-content:space-between; align-items:baseline; padding:16px 0; border-bottom:1px solid rgba(229,229,229,.06); gap:40px; }
+    .svc-num  { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--gray); }
+    .svc-name { font-family:'Barlow Condensed',sans-serif; font-size:22px; font-weight:700; letter-spacing:-.01em; color:var(--white); }
+
+    /* QUOTE */
+    #section-quote { align-items:center; justify-content:center; text-align:center; flex-direction:column; }
+    .quote-mark { font-family:'Barlow Condensed',sans-serif; font-size:120px; line-height:.6; color:var(--accent); opacity:.3; margin-bottom:16px; }
+    .quote-text { font-family:'Barlow Condensed',sans-serif; font-size:clamp(28px,4vw,52px); font-weight:700; text-transform:uppercase; line-height:1.1; letter-spacing:-.01em; max-width:800px; margin:0 auto 32px; }
+    .quote-attr { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--gray); }
+    .quote-attr strong { color:var(--accent); font-weight:500; }
+
+    /* CTA */
+    #section-cta { align-items:flex-end; }
+    .cta-content { width:100%; }
+    .cta-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.3em; text-transform:uppercase; color:var(--accent); margin-bottom:16px; display:flex; align-items:center; gap:12px; }
+    .cta-label::before { content:''; width:24px; height:1px; background:var(--accent); }
+    .cta-headline { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:clamp(60px,12vw,160px); line-height:.88; letter-spacing:-.02em; text-transform:uppercase; margin-bottom:48px; }
+    .cta-headline .stroke { -webkit-text-stroke:1px var(--white); color:transparent; }
+    .cta-bottom { display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid rgba(229,229,229,.1); padding-top:32px; }
+    .cta-buttons { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+    .cta-btn {
+      display:inline-flex; align-items:center; gap:16px; background:var(--accent); color:#fff;
+      text-decoration:none; padding:18px 40px; font-size:12px; font-weight:600;
+      letter-spacing:.15em; text-transform:uppercase; transition:transform .3s,background .3s; pointer-events:all;
+    }
+    .cta-btn:hover { background:var(--white); color:var(--black); transform:translateY(-2px); }
+    .cta-btn svg { transition:transform .3s; }
+    .cta-btn:hover svg { transform:translateX(4px); }
+    .cta-btn-ghost {
+      display:inline-flex; align-items:center; gap:10px;
+      border:1px solid rgba(229,229,229,.2); color:var(--white);
+      text-decoration:none; padding:18px 32px; font-size:12px;
+      letter-spacing:.15em; text-transform:uppercase; transition:border-color .3s,color .3s; pointer-events:all;
+    }
+    .cta-btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+    .footer-copy { font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:rgba(229,229,229,.3); text-align:right; line-height:2; }
+
+    /* SIDE TOGGLES */
+    #side-toggles { position:fixed; top:50%; right:0; transform:translateY(-50%); z-index:1001; display:flex; flex-direction:column; transition:right .4s cubic-bezier(.16,1,.3,1); pointer-events:all; }
+    #side-toggles.open { right:340px; }
+    .side-btn { background:rgba(10,10,10,.9); border:1px solid rgba(229,229,229,.12); border-right:none; border-bottom:none; color:var(--accent); cursor:pointer; padding:14px 10px; display:flex; flex-direction:column; align-items:center; gap:6px; transition:background .2s; pointer-events:all; }
+    .side-btn:last-child { border-bottom:1px solid rgba(229,229,229,.12); }
+    .side-btn:hover { background:rgba(41,98,255,.12); }
+    .side-btn.active-panel { background:rgba(41,98,255,.18); }
+    .side-btn svg { display:block; }
+    .side-btn span { font-size:8px; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); writing-mode:vertical-rl; }
+
+    /* PANELS */
+    .panel-base {
+      position:fixed; top:0; right:0; height:100vh; width:340px;
+      background:rgba(10,10,10,.97); border-left:1px solid rgba(229,229,229,.08);
+      z-index:1000; transform:translateX(100%); transition:transform .4s cubic-bezier(.16,1,.3,1);
+      display:flex; flex-direction:column; font-family:'Inter',sans-serif; pointer-events:all;
+    }
+    .panel-base.open { transform:translateX(0); }
+    .panel-hdr { padding:24px 24px 16px; border-bottom:1px solid rgba(229,229,229,.07); flex-shrink:0; }
+    .panel-hdr h3 { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--white); font-weight:500; }
+    .panel-hdr p { font-size:10px; color:var(--gray); margin-top:4px; }
+    .panel-tabs { display:flex; padding:12px 16px; gap:4px; border-bottom:1px solid rgba(229,229,229,.07); flex-wrap:wrap; flex-shrink:0; }
+    .tab-btn { padding:5px 10px; font-size:9px; letter-spacing:.12em; text-transform:uppercase; background:transparent; border:1px solid rgba(229,229,229,.1); color:var(--gray); cursor:pointer; transition:all .2s; font-family:'Inter',sans-serif; }
+    .tab-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .panel-body { flex:1; overflow-y:auto; padding:20px 24px; scrollbar-width:thin; scrollbar-color:rgba(41,98,255,.3) transparent; }
+    .panel-body::-webkit-scrollbar { width:4px; }
+    .panel-body::-webkit-scrollbar-thumb { background:rgba(41,98,255,.3); border-radius:2px; }
+    .ctrl-group { margin-bottom:20px; }
+    .ctrl-label { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--gray); margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+    .ctrl-label span { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; color:var(--accent); letter-spacing:0; }
+    .ctrl-slider { -webkit-appearance:none; width:100%; height:2px; background:rgba(229,229,229,.1); outline:none; cursor:pointer; border-radius:1px; }
+    .ctrl-slider::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:var(--accent); cursor:pointer; transition:transform .2s; }
+    .ctrl-slider::-webkit-slider-thumb:hover { transform:scale(1.4); }
+    .ctrl-slider::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--accent); cursor:pointer; border:none; }
+    .panel-footer { padding:16px 24px; border-top:1px solid rgba(229,229,229,.07); display:flex; gap:8px; flex-shrink:0; }
+    .panel-btn { flex:1; padding:10px; font-size:9px; letter-spacing:.15em; text-transform:uppercase; cursor:pointer; font-family:'Inter',sans-serif; transition:all .2s; }
+    .panel-btn-reset { background:transparent; border:1px solid rgba(229,229,229,.15); color:var(--gray); }
+    .panel-btn-reset:hover { border-color:var(--white); color:var(--white); }
+    .panel-btn-copy { background:var(--accent); border:1px solid var(--accent); color:#fff; font-weight:600; }
+    .panel-btn-copy:hover { background:var(--white); border-color:var(--white); color:var(--black); }
+    .badge { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:800; text-transform:uppercase; color:var(--white); margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(41,98,255,.2); }
+
+    /* ADMIN PANEL */
+    #admin-overlay {
+      position:fixed; inset:0; z-index:3000; background:rgba(0,0,0,.92); backdrop-filter:blur(16px);
+      display:none; align-items:center; justify-content:center; pointer-events:all;
+    }
+    #admin-overlay.open { display:flex; }
+    .admin-box {
+      background:#0f0f14; border:1px solid rgba(41,98,255,.3);
+      width:min(560px,90vw); max-height:85vh; overflow-y:auto; padding:40px;
+    }
+    .admin-title { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+    .admin-sub-txt { font-size:11px; letter-spacing:.1em; color:var(--gray); margin-bottom:32px; }
+    .admin-form { display:flex; flex-direction:column; gap:14px; }
+    .admin-field { display:flex; flex-direction:column; gap:6px; }
+    .admin-lbl { font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--gray); }
+    .admin-input,.admin-select,.admin-textarea { background:rgba(255,255,255,.04); border:1px solid rgba(229,229,229,.1); color:var(--white); padding:10px 14px; font-size:13px; font-family:'Inter',sans-serif; outline:none; transition:border-color .2s; width:100%; }
+    .admin-input:focus,.admin-select:focus,.admin-textarea:focus { border-color:var(--accent); }
+    .admin-textarea { min-height:70px; resize:vertical; }
+    .admin-select option { background:#111; }
+    .admin-actions { display:flex; gap:12px; margin-top:4px; }
+    .admin-btn { flex:1; padding:14px; font-size:10px; letter-spacing:.15em; text-transform:uppercase; cursor:pointer; font-family:'Inter',sans-serif; border:none; transition:all .2s; }
+    .admin-btn-primary { background:var(--accent); color:#fff; font-weight:600; }
+    .admin-btn-primary:hover { background:#1a50f0; }
+    .admin-btn-cancel { background:transparent; border:1px solid rgba(229,229,229,.15); color:var(--gray); }
+    .admin-btn-cancel:hover { border-color:var(--white); color:var(--white); }
+    .admin-list { margin-top:24px; border-top:1px solid rgba(229,229,229,.08); padding-top:24px; }
+    .admin-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(229,229,229,.05); }
+    .admin-item-name { font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:700; text-transform:uppercase; }
+    .admin-del { background:none; border:none; color:var(--gray); cursor:pointer; font-size:10px; letter-spacing:.1em; text-transform:uppercase; transition:color .2s; pointer-events:all; }
+    .admin-del:hover { color:#ff4444; }
+
+    /* Admin dot indicator */
+    #admin-dot { position:fixed; bottom:20px; left:20px; width:6px; height:6px; border-radius:50%; background:var(--accent); opacity:.35; z-index:500; transition:opacity .3s; }
+    #admin-dot.pulse { opacity:1; animation:dotP .3s ease; }
+    @keyframes dotP { 0%{transform:scale(1)} 50%{transform:scale(2.5)} 100%{transform:scale(1)} }
+
+    /* LOADING SCREEN */
+    #loading-screen {
+      position:fixed; inset:0; z-index:9999; background:#0a0a0a;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
+      transition:opacity .9s cubic-bezier(.16,1,.3,1);
+    }
+    #loading-screen.fade-out { opacity:0; pointer-events:none; }
+    .loading-name {
+      font-family:'Barlow Condensed',sans-serif; font-weight:900;
+      font-size:clamp(28px,5vw,64px); letter-spacing:.35em; text-transform:uppercase;
+      color:#E5E5E5; animation:loadPulse 1.8s ease-in-out infinite;
+    }
+    .loading-bar-wrap { width:120px; height:1px; background:rgba(229,229,229,.12); }
+    .loading-bar { height:1px; width:0; background:var(--accent); animation:loadBar 1.2s ease-in-out forwards; }
+    @keyframes loadBar { to { width:100%; } }
+    @keyframes loadPulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+    /* MOBILE */
+    @media (max-width:768px) {
+      nav { padding:20px 24px; }
+      .hamburger { display:flex; }
+      #section-hero { padding:0 24px 60px; align-items:flex-start; min-height:100svh; flex-direction:column; justify-content:flex-end; }
+      .hero-headline { font-size:clamp(80px,28vw,140px); }
+      .hero-sub { display:none !important; }
+      .section { padding:0 24px 60px; }
+      .nav-right { position:fixed; top:0; right:0; height:100vh; width:260px; background:rgba(10,10,10,.97); border-left:1px solid rgba(229,229,229,.08); flex-direction:column; justify-content:center; align-items:flex-start; padding:80px 40px 40px; gap:28px; transform:translateX(100%); transition:transform .4s cubic-bezier(.16,1,.3,1); z-index:150; pointer-events:none; }
+      .nav-right.mob-open { transform:translateX(0); pointer-events:all; }
+      .nav-right a { font-size:13px; }
+      .nav-cta { margin-top:12px; padding:10px 24px; }
+      .stat-row { gap:24px; }
+      .stat-val { font-size:28px; }
+      .projects-grid { grid-template-columns:1fr; }
+      .services-content { max-width:100%; text-align:left; }
+      .services-list li { flex-direction:column; gap:4px; }
+      .cta-bottom { flex-direction:column; gap:24px; align-items:flex-start; }
+      .cta-buttons { flex-direction:column; align-items:flex-start; }
+      #side-toggles { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-name">Luis Floria</div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+</div>
+
+<div class="scroll-progress" id="progress-bar"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" id="nav-logo">Luis Floria</div>
+  <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+  <div class="nav-right" id="nav-right">
+    <a href="#" data-s="section-about">About</a>
+    <a href="#" data-s="section-projects">Projects</a>
+    <a href="#" data-s="section-services">Services</a>
+    <a href="#" data-s="section-quote">Vision</a>
+    <a href="#" class="nav-cta" data-s="section-cta">Work With Me</a>
+  </div>
+</nav>
+
+<!-- SIDE TOGGLES -->
+<div id="side-toggles">
+  <button class="side-btn" id="scene-toggle" title="Scene">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1 12l4-5 3 3 3-4 4 6H1z" stroke="#2962FF" stroke-width="1.2" stroke-linejoin="round"/><circle cx="11.5" cy="4.5" r="1.5" stroke="#2962FF" stroke-width="1.2"/></svg>
+    <span>Scene</span>
+  </button>
+  <button class="side-btn" id="cam-toggle" title="Camera">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="#2962FF" stroke-width="1.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="#2962FF" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <span>Cam</span>
+  </button>
+</div>
+
+<!-- SCENE PANEL -->
+<div id="scene-panel" class="panel-base">
+  <div class="panel-hdr"><h3>Scene Settings</h3><p>Lighting, glow &amp; particles</p></div>
+  <div class="panel-body" id="scene-body"></div>
+  <div class="panel-footer">
+    <button class="panel-btn panel-btn-reset" id="scene-reset">Reset</button>
+    <button class="panel-btn panel-btn-copy" id="scene-copy">Copy Values</button>
+  </div>
+</div>
+
+<!-- CAMERA PANEL -->
+<div id="cam-panel" class="panel-base">
+  <div class="panel-hdr"><h3>Camera Settings</h3><p>Per-section keyframe editor</p></div>
+  <div class="panel-tabs" id="cam-tabs"></div>
+  <div class="panel-body" id="cam-body"></div>
+  <div class="panel-footer">
+    <button class="panel-btn panel-btn-reset" id="cam-reset">Reset Section</button>
+    <button class="panel-btn panel-btn-copy" id="cam-copy">Copy Values</button>
+  </div>
+</div>
+
+<!-- ADMIN PANEL (hidden — click logo 7x in 3s to open) -->
+<div id="admin-overlay">
+  <div class="admin-box">
+    <div class="admin-title">Admin Mode</div>
+    <div class="admin-sub-txt">Add or remove projects · ESC to close</div>
+    <div class="admin-form">
+      <div class="admin-field"><label class="admin-lbl">Project Name</label><input class="admin-input" id="a-name" placeholder="CreatorAI"></div>
+      <div class="admin-field"><label class="admin-lbl">Category</label><input class="admin-input" id="a-cat" placeholder="AI Platform"></div>
+      <div class="admin-field"><label class="admin-lbl">Description</label><textarea class="admin-textarea" id="a-desc" placeholder="What it does..."></textarea></div>
+      <div class="admin-field"><label class="admin-lbl">URL (optional)</label><input class="admin-input" id="a-url" placeholder="https://"></div>
+      <div class="admin-field">
+        <label class="admin-lbl">Status</label>
+        <select class="admin-select" id="a-status">
+          <option value="dev">In Development</option>
+          <option value="live">Live</option>
+          <option value="concept">Concept</option>
+        </select>
+      </div>
+      <div class="admin-actions">
+        <button class="admin-btn admin-btn-primary" id="a-save">Add Project</button>
+        <button class="admin-btn admin-btn-cancel" id="a-close">Close</button>
+      </div>
+    </div>
+    <div class="admin-list" id="admin-list"></div>
+  </div>
+</div>
+
+<div id="admin-dot"></div>
+
+<!-- CANVAS -->
+<div id="canvas-wrapper"><canvas id="three-canvas"></canvas></div>
+<div id="vignette-overlay"></div>
+
+<!-- CONTENT -->
+<div id="scroll-container">
+
+  <!-- HERO -->
+  <section class="section" id="section-hero">
+    <div>
+      <h1 class="hero-headline">
+        <span class="line">LUIS</span>
+        <span class="line"><span class="stroke">FLORIA</span></span>
+      </h1>
+    </div>
+    <div class="hero-sub">
+      <p class="tag">Germany — 2026</p>
+      <p>Romanian · Italian</p>
+      <p>Builder · Developer · Founder</p>
+      <div class="scroll-indicator">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="section-about">
+    <div class="about-content">
+      <div class="section-tag">About</div>
+      <h2 class="section-title">Born<br>Different.</h2>
+      <p class="section-body">
+        16 years old. Romanian and Italian roots. Living in Germany. While most people my age are just consuming, I'm building apps, AI tools, brands, and digital products that actually reach people.
+      </p>
+      <div class="stat-row">
+        <div class="stat"><span class="stat-val">16</span><span class="stat-label">Years Old</span></div>
+        <div class="stat"><span class="stat-val">3+</span><span class="stat-label">Apps Built</span></div>
+        <div class="stat"><span class="stat-val">∞</span><span class="stat-label">Ambition</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="section" id="section-projects">
+    <div class="projects-wrapper">
+      <div class="section-tag">Projects</div>
+      <h2 class="section-title">What I<br>Build</h2>
+      <div class="projects-grid" id="projects-grid"></div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="section" id="section-services">
+    <div class="services-content">
+      <div class="section-tag" style="justify-content:flex-end">Services</div>
+      <h2 class="section-title">What I<br>Offer</h2>
+      <ul class="services-list">
+        <li><span class="svc-num">01</span><span class="svc-name">App Development</span></li>
+        <li><span class="svc-num">02</span><span class="svc-name">Website Design</span></li>
+        <li><span class="svc-num">03</span><span class="svc-name">AI Tools &amp; Automation</span></li>
+        <li><span class="svc-num">04</span><span class="svc-name">Personal Branding</span></li>
+        <li><span class="svc-num">05</span><span class="svc-name">Digital Products</span></li>
+        <li><span class="svc-num">06</span><span class="svc-name">Social Media Content</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- QUOTE -->
+  <section class="section" id="section-quote">
+    <div class="quote-mark">"</div>
+    <p class="quote-text">If you give up now, everyone who doubted you was right</p>
+    <p class="quote-attr"><strong>Luis Floria</strong> — Builder · Developer · Founder</p>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" id="section-cta">
+    <div class="cta-content">
+      <p class="cta-label">Let's Build</p>
+      <h2 class="cta-headline">
+        <span class="line">Work</span>
+        <span class="line stroke">With Me</span>
+      </h2>
+      <div class="cta-bottom">
+        <div class="cta-buttons">
+          <a href="https://www.instagram.com/luis_floria_official" target="_blank" rel="noopener" class="cta-btn">
+            Instagram
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a href="mailto:natydesigner@outlook.com" class="cta-btn-ghost">Get In Touch</a>
+        </div>
+        <div class="footer-copy"><p>Luis Floria</p><p>© 2026</p></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.158.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.158.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+// ── NAV ─────────────────────────────────────────────────────────────────
+const sectionIds = ['section-hero','section-about','section-projects','section-services','section-quote','section-cta'];
+
+document.querySelectorAll('[data-s]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById(a.dataset.s)?.scrollIntoView({behavior:'smooth'});
+    document.getElementById('nav-right').classList.remove('mob-open');
+    document.getElementById('hamburger').classList.remove('open');
+  });
+});
+
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('nav-right').classList.toggle('mob-open');
+  document.getElementById('hamburger').classList.toggle('open');
+});
+
+function updateNav() {
+  const mid = window.innerHeight * .45;
+  let cur = sectionIds[0];
+  sectionIds.forEach(id => { const el=document.getElementById(id); if(el&&el.getBoundingClientRect().top<=mid) cur=id; });
+  document.querySelectorAll('[data-s]').forEach(a => a.classList.toggle('nav-active', a.dataset.s===cur));
+}
+
+// ── ADMIN ────────────────────────────────────────────────────────────────
+const DEFAULT_PROJECTS = [
+  {id:'creator-ai', name:'CreatorAI',     cat:'AI Platform',  desc:'All-in-one AI platform with tools for creators and businesses. Automate content, ideas, and growth at scale.', url:'',                                                                 status:'dev'},
+  {id:'fuel-radar', name:'FuelRadar',     cat:'Mobile App',   desc:'Real-time fuel price tracker. Find the cheapest prices nearby and save money every fill-up.', url:'https://www.instagram.com/fuelradar.app_', status:'live'},
+  {id:'entrepr-ai', name:'EntrepreneurAI',cat:'Learning App', desc:'AI-powered entrepreneurship learning. Bite-sized lessons and real tactics built for young builders.', url:'',                                                                status:'dev'},
+];
+
+function getProjects()      { try { const s=localStorage.getItem('lf_projects'); return s?JSON.parse(s):DEFAULT_PROJECTS; } catch{return DEFAULT_PROJECTS;} }
+function saveProjects(p)    { localStorage.setItem('lf_projects', JSON.stringify(p)); }
+
+function renderProjects() {
+  const grid = document.getElementById('projects-grid');
+  grid.innerHTML = '';
+  getProjects().forEach((p,i) => {
+    const c = document.createElement('div'); c.className = 'project-card';
+    c.innerHTML = `
+      <div class="project-num">0${i+1}</div>
+      <div class="project-name">${p.name}</div>
+      <div class="project-cat">${p.cat}</div>
+      <div class="project-desc">${p.desc}</div>
+      <div class="project-status ${p.status}">${p.status==='live'?'Live':p.status==='dev'?'In Development':'Concept'}</div>
+      ${p.url?`<div class="project-link"><a href="${p.url}" target="_blank" rel="noopener">View →</a></div>`:''}
+    `;
+    grid.appendChild(c);
+  });
+}
+renderProjects();
+
+function renderAdminList() {
+  const list = document.getElementById('admin-list');
+  const projects = getProjects();
+  list.innerHTML = projects.length ? '<div class="admin-lbl" style="margin-bottom:10px">Existing Projects</div>' : '';
+  projects.forEach(p => {
+    const item = document.createElement('div'); item.className = 'admin-item';
+    item.innerHTML = `<div class="admin-item-name">${p.name}</div><button class="admin-del" data-id="${p.id}">Remove</button>`;
+    list.appendChild(item);
+  });
+  list.querySelectorAll('.admin-del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      saveProjects(getProjects().filter(p=>p.id!==btn.dataset.id));
+      renderProjects(); renderAdminList();
+    });
+  });
+}
+
+// Logo click 7x in 3s triggers admin
+let logoClicks=0, logoTimer=null;
+document.getElementById('nav-logo').addEventListener('click', () => {
+  logoClicks++;
+  const dot = document.getElementById('admin-dot');
+  dot.classList.remove('pulse'); void dot.offsetWidth; dot.classList.add('pulse');
+  clearTimeout(logoTimer); logoTimer = setTimeout(()=>logoClicks=0, 3000);
+  if (logoClicks>=7) { logoClicks=0; clearTimeout(logoTimer); openAdmin(); }
+});
+
+function openAdmin()  { renderAdminList(); document.getElementById('admin-overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeAdmin() { document.getElementById('admin-overlay').classList.remove('open'); document.body.style.overflow=''; }
+
+document.getElementById('a-close').addEventListener('click', closeAdmin);
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeAdmin(); });
+document.getElementById('a-save').addEventListener('click', () => {
+  const name = document.getElementById('a-name').value.trim(); if(!name) return;
+  const projects = getProjects();
+  projects.push({ id:'p'+Date.now(), name, cat:document.getElementById('a-cat').value.trim()||'Project', desc:document.getElementById('a-desc').value.trim(), url:document.getElementById('a-url').value.trim(), status:document.getElementById('a-status').value });
+  saveProjects(projects); renderProjects(); renderAdminList();
+  ['a-name','a-cat','a-desc','a-url'].forEach(id=>document.getElementById(id).value='');
+});
+
+// ── THREE.JS SCENE ────────────────────────────────────────────────────────
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.4;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x000005, 0.045);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.set(-.35,0.28,4.1);
+
+// Portrait group (moves like the car did)
+const portraitGroup = new THREE.Group();
+scene.add(portraitGroup);
+
+// Glow texture factory
+function makeGlow(color='#2962FF', sz=512) {
+  const c=document.createElement('canvas'); c.width=c.height=sz;
+  const ctx=c.getContext('2d');
+  const g=ctx.createRadialGradient(sz/2,sz/2,0,sz/2,sz/2,sz/2);
+  g.addColorStop(0,color+'cc'); g.addColorStop(0.35,color+'44'); g.addColorStop(0.7,color+'11'); g.addColorStop(1,'transparent');
+  ctx.fillStyle=g; ctx.fillRect(0,0,sz,sz);
+  return new THREE.CanvasTexture(c);
+}
+
+// Load portrait
+let portrait=null, glowMesh=null, scanlineMat=null;
+const texLoader = new THREE.TextureLoader();
+texLoader.load('assets/portrait-hero.jpg', tex => {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  // Main portrait plane (3:4 aspect)
+  portrait = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 2.93),
+    new THREE.MeshBasicMaterial({map:tex, toneMapped:false})
+  );
+  portraitGroup.add(portrait);
+
+  // Blue glow halo behind portrait
+  glowMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.8, 5.8),
+    new THREE.MeshBasicMaterial({map:makeGlow('#2962FF'), transparent:true, opacity:.7, blending:THREE.AdditiveBlending, depthWrite:false})
+  );
+  glowMesh.position.z = -0.08;
+  portraitGroup.add(glowMesh);
+
+  // Deep-blue secondary glow
+  const glow2 = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.0, 7.0),
+    new THREE.MeshBasicMaterial({map:makeGlow('#00218C',256), transparent:true, opacity:.5, blending:THREE.AdditiveBlending, depthWrite:false})
+  );
+  glow2.position.z = -0.14;
+  portraitGroup.add(glow2);
+
+  // Additive blue overlay (subtle tint)
+  portraitGroup.add(new THREE.Mesh(
+    new THREE.PlaneGeometry(2.25, 3.0),
+    new THREE.MeshBasicMaterial({color:0x2962FF, transparent:true, opacity:.10, blending:THREE.AdditiveBlending, depthWrite:false})
+  ));
+
+  // Cinematic scanline + film grain overlay
+  scanlineMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float uTime;
+      void main() {
+        float scan = sin(vUv.y * 280.0 + uTime * 1.5) * 0.5 + 0.5;
+        float n = fract(sin(dot(vUv * 120.0 + uTime * 0.25, vec2(12.9898,78.233))) * 43758.5453);
+        float alpha = scan * 0.032 + n * 0.055;
+        gl_FragColor = vec4(1.0, 1.0, 1.0, alpha * 0.55);
+      }
+    `,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const scanPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.93), scanlineMat);
+  scanPlane.position.z = 0.025;
+  portraitGroup.add(scanPlane);
+
+  // Thin blue border frame — 4 rectangles outlining the portrait
+  const pw = 2.2, ph = 2.93, bt = 0.016;
+  const bMat = new THREE.MeshBasicMaterial({color:0x2962FF,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false});
+  // top / bottom bars (full width)
+  [[0, ph/2],[0,-ph/2]].forEach(([x,y])=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(pw,bt),bMat.clone()); m.position.set(x,y,0.03); portraitGroup.add(m);
+  });
+  // left / right bars (full height)
+  [[-pw/2,0],[pw/2,0]].forEach(([x,y])=>{
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(bt,ph),bMat.clone()); m.position.set(x,y,0.03); portraitGroup.add(m);
+  });
+
+}, undefined, () => {
+  // Fallback if image fails to load
+  const geo = new THREE.IcosahedronGeometry(1.2, 1);
+  const mat = new THREE.MeshStandardMaterial({color:0x2962FF, roughness:.3, metalness:.7, wireframe:false});
+  portrait = new THREE.Mesh(geo, mat);
+  portraitGroup.add(portrait);
+});
+
+// Stars (background particles)
+const STAR_COUNT = 2400;
+const starPos   = new Float32Array(STAR_COUNT*3);
+const starCol   = new Float32Array(STAR_COUNT*3);
+for (let i=0;i<STAR_COUNT;i++) {
+  const r=5+Math.random()*12;
+  const th=Math.random()*Math.PI*2;
+  const ph=Math.acos(2*Math.random()-1);
+  starPos[i*3]   = r*Math.sin(ph)*Math.cos(th);
+  starPos[i*3+1] = r*Math.sin(ph)*Math.sin(th);
+  starPos[i*3+2] = r*Math.cos(ph);
+  const t=Math.random();
+  starCol[i*3]   = t>.5?.16:.9;
+  starCol[i*3+1] = t>.5?.38:.9;
+  starCol[i*3+2] = 1.0;
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos,3));
+starGeo.setAttribute('color',    new THREE.BufferAttribute(starCol,3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({size:.022, transparent:true, opacity:.75, vertexColors:true, blending:THREE.AdditiveBlending, depthWrite:false})));
+
+// Orbit particles (circle the portrait)
+const ORBIT_COUNT = 650;
+const orbitPos  = new Float32Array(ORBIT_COUNT*3);
+const orbitAng  = new Float32Array(ORBIT_COUNT).map(()=>Math.random()*Math.PI*2);
+const orbitRad  = new Float32Array(ORBIT_COUNT).map(()=>1.8+Math.random()*2.2);
+const orbitSpd  = new Float32Array(ORBIT_COUNT).map(()=>(0.06+Math.random()*.14)*(Math.random()>.5?1:-1));
+const orbitY    = new Float32Array(ORBIT_COUNT).map(()=>(Math.random()-.5)*5.5);
+const orbitGeo  = new THREE.BufferGeometry();
+const orbitBuf  = new THREE.BufferAttribute(orbitPos,3); orbitBuf.setUsage(THREE.DynamicDrawUsage);
+orbitGeo.setAttribute('position', orbitBuf);
+const orbitMat  = new THREE.PointsMaterial({color:0x2962FF, size:.016, transparent:true, opacity:.85, blending:THREE.AdditiveBlending, depthWrite:false});
+const orbitPts  = new THREE.Points(orbitGeo, orbitMat);
+scene.add(orbitPts);
+
+// Close blue bokeh particles (very close to camera, large, very transparent)
+const BOKEH_COUNT = 120;
+const bokehPos = new Float32Array(BOKEH_COUNT*3);
+for (let i=0;i<BOKEH_COUNT;i++) {
+  bokehPos[i*3]   = (Math.random()-.5)*6;
+  bokehPos[i*3+1] = (Math.random()-.5)*6;
+  bokehPos[i*3+2] = 1+Math.random()*2;
+}
+const bokehGeo = new THREE.BufferGeometry();
+bokehGeo.setAttribute('position', new THREE.BufferAttribute(bokehPos,3));
+scene.add(new THREE.Points(bokehGeo, new THREE.PointsMaterial({color:0x2962FF, size:.08, transparent:true, opacity:.12, blending:THREE.AdditiveBlending, depthWrite:false})));
+
+// Lights
+const keyLight = new THREE.PointLight(0x4488ff, 4.0, 10);
+keyLight.position.set(2.5, 2.5, 2);
+scene.add(keyLight);
+const rimLight = new THREE.PointLight(0x00218C, 3.0, 8);
+rimLight.position.set(-2, -1, -2);
+scene.add(rimLight);
+scene.add(new THREE.AmbientLight(0x111133, 1.2));
+
+// ── SCENE PANEL SETTINGS ─────────────────────────────────────────────────
+const SD = {exposure:1.4, keyInt:4.0, rimInt:3.0, glowOp:.7, orbitOp:.85, starOp:.75, fogDensity:.045};
+let sv = {...SD};
+
+function applyScene() {
+  renderer.toneMappingExposure = sv.exposure;
+  keyLight.intensity = sv.keyInt;
+  rimLight.intensity = sv.rimInt;
+  if (glowMesh) glowMesh.material.opacity = sv.glowOp;
+  orbitMat.opacity = sv.orbitOp;
+  scene.fog.density = sv.fogDensity;
+}
+applyScene();
+
+const sceneCtrls = [
+  {k:'exposure',   lbl:'Exposure',       min:.1, max:3,  step:.01},
+  {k:'keyInt',     lbl:'Key Light',       min:0,  max:10, step:.1},
+  {k:'rimInt',     lbl:'Rim Light',       min:0,  max:10, step:.1},
+  {k:'glowOp',     lbl:'Glow Opacity',    min:0,  max:1,  step:.01},
+  {k:'orbitOp',    lbl:'Orbit Particles', min:0,  max:1,  step:.01},
+  {k:'starOp',     lbl:'Stars',           min:0,  max:1,  step:.01},
+  {k:'fogDensity', lbl:'Fog Density',     min:0,  max:.2, step:.001},
+];
+
+function buildScenePanel() {
+  const body=document.getElementById('scene-body'); body.innerHTML='';
+  sceneCtrls.forEach(ctrl => {
+    const g=document.createElement('div'); g.className='ctrl-group';
+    const l=document.createElement('label'); l.className='ctrl-label';
+    l.innerHTML=`${ctrl.lbl} <span id="sv-${ctrl.k}">${sv[ctrl.k].toFixed(2)}</span>`;
+    const s=document.createElement('input'); s.type='range'; s.className='ctrl-slider';
+    s.min=ctrl.min; s.max=ctrl.max; s.step=ctrl.step; s.value=sv[ctrl.k];
+    s.addEventListener('input',()=>{ sv[ctrl.k]=parseFloat(s.value); document.getElementById(`sv-${ctrl.k}`).textContent=sv[ctrl.k].toFixed(2); applyScene(); });
+    g.appendChild(l); g.appendChild(s); body.appendChild(g);
+  });
+}
+buildScenePanel();
+
+document.getElementById('scene-reset').addEventListener('click',()=>{ sv={...SD}; applyScene(); buildScenePanel(); });
+document.getElementById('scene-copy').addEventListener('click',()=>{
+  navigator.clipboard.writeText(JSON.stringify(sv,null,2)).catch(()=>{});
+  const b=document.getElementById('scene-copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy Values',1500);
+});
+
+// ── CAMERA KEYFRAMES ──────────────────────────────────────────────────────
+const SNAMES = ['Hero','About','Projects','Services','Quote','CTA'];
+let activeTab = 0;
+
+// px/py = portrait group pos, cx/cy/cz = camera, lx/ly/lz = lookAt, fov, yaw = portrait yaw
+const KF_DEF = [
+  // Hero — portrait right, camera left-of-center, intimate framing
+  {px:.55, py:.0,  cx:-.35,cy:.28,cz:4.1, lx:.1, ly:.0, lz:.0, fov:44, yaw:-.04},
+  // About — camera drifts right, portrait slides left to reveal text
+  {px:-1.3,py:.0,  cx:1.9, cy:.2, cz:3.9, lx:-.1,ly:.1, lz:.0, fov:40, yaw:-.22},
+  // Projects — above-left, mild overhead angle, wide
+  {px:.7,  py:-.15,cx:-1.9,cy:2.0,cz:5.3, lx:.05,ly:-.1,lz:.0, fov:38, yaw:.2  },
+  // Services — camera hard right, portrait pushes left, narrow FOV
+  {px:-.95,py:.0,  cx:2.7, cy:.05,cz:4.5, lx:-.1,ly:.0, lz:.0, fov:33, yaw:-.3 },
+  // Quote — far pull-back, portrait centered, very wide epic shot
+  {px:.0,  py:.0,  cx:.0,  cy:.6, cz:7.8, lx:.0, ly:.0, lz:.0, fov:30, yaw:.0  },
+  // CTA — camera dips below, portrait shifts right, upward gaze
+  {px:.75, py:-.05,cx:-1.4,cy:-.5,cz:5.0, lx:.15,ly:-.15,lz:.0,fov:36, yaw:.12 },
+];
+const kf = KF_DEF.map(k=>({...k}));
+
+const CAM_CTRLS = [
+  {k:'px',lbl:'Portrait X',  min:-5, max:5, step:.01},
+  {k:'py',lbl:'Portrait Y',  min:-5, max:5, step:.01},
+  {k:'cx',lbl:'Camera X',    min:-10,max:10,step:.01},
+  {k:'cy',lbl:'Camera Y',    min:-5, max:10,step:.01},
+  {k:'cz',lbl:'Camera Z',    min:0,  max:20,step:.05},
+  {k:'lx',lbl:'LookAt X',    min:-10,max:10,step:.01},
+  {k:'ly',lbl:'LookAt Y',    min:-5, max:5, step:.01},
+  {k:'lz',lbl:'LookAt Z',    min:-10,max:10,step:.01},
+  {k:'fov',lbl:'FOV',        min:10, max:90,step:.5 },
+  {k:'yaw',lbl:'Portrait Yaw',min:-Math.PI,max:Math.PI,step:.01},
+];
+
+function buildCamTabs() {
+  const tabs=document.getElementById('cam-tabs'); tabs.innerHTML='';
+  SNAMES.forEach((n,i)=>{ const b=document.createElement('button'); b.className='tab-btn'+(i===activeTab?' active':''); b.textContent=n; b.addEventListener('click',()=>{ activeTab=i; buildCamTabs(); buildCamControls(); document.querySelectorAll('.section')[i]?.scrollIntoView({behavior:'smooth'}); }); tabs.appendChild(b); });
+}
+
+function buildCamControls() {
+  const body=document.getElementById('cam-body'); body.innerHTML='';
+  const k=kf[activeTab];
+  const bd=document.createElement('div'); bd.className='badge'; bd.textContent=SNAMES[activeTab]; body.appendChild(bd);
+  CAM_CTRLS.forEach(ctrl=>{
+    const g=document.createElement('div'); g.className='ctrl-group';
+    const l=document.createElement('label'); l.className='ctrl-label';
+    l.innerHTML=`${ctrl.lbl} <span id="cv-${ctrl.k}">${k[ctrl.k].toFixed(2)}</span>`;
+    const s=document.createElement('input'); s.type='range'; s.className='ctrl-slider';
+    s.min=ctrl.min; s.max=ctrl.max; s.step=ctrl.step; s.value=k[ctrl.k];
+    s.addEventListener('input',()=>{ kf[activeTab][ctrl.k]=parseFloat(s.value); document.getElementById(`cv-${ctrl.k}`).textContent=parseFloat(s.value).toFixed(2); });
+    g.appendChild(l); g.appendChild(s); body.appendChild(g);
+  });
+}
+
+buildCamTabs(); buildCamControls();
+
+document.getElementById('cam-reset').addEventListener('click',()=>{ kf[activeTab]={...KF_DEF[activeTab]}; buildCamControls(); });
+document.getElementById('cam-copy').addEventListener('click',()=>{
+  navigator.clipboard.writeText(JSON.stringify(kf[activeTab],null,2)).catch(()=>{});
+  const b=document.getElementById('cam-copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy Values',1500);
+});
+
+// Panel toggles
+const scenePanel=document.getElementById('scene-panel');
+const camPanel  =document.getElementById('cam-panel');
+const sideTog   =document.getElementById('side-toggles');
+document.getElementById('scene-toggle').addEventListener('click',()=>{
+  const open=scenePanel.classList.toggle('open');
+  document.getElementById('scene-toggle').classList.toggle('active-panel',open);
+  sideTog.classList.toggle('open',open);
+  if(open){camPanel.classList.remove('open'); document.getElementById('cam-toggle').classList.remove('active-panel');}
+});
+document.getElementById('cam-toggle').addEventListener('click',()=>{
+  const open=camPanel.classList.toggle('open');
+  document.getElementById('cam-toggle').classList.toggle('active-panel',open);
+  sideTog.classList.toggle('open',open);
+  if(open){scenePanel.classList.remove('open'); document.getElementById('scene-toggle').classList.remove('active-panel');}
+});
+
+// ── SCROLL / ANIMATION LOOP ───────────────────────────────────────────────
+let scrollY=0, sceneReady=false;
+const sections = document.querySelectorAll('.section');
+window.addEventListener('scroll',()=>{ scrollY=window.scrollY; updateNav(); },{passive:true});
+updateNav();
+
+const progressBar = document.getElementById('progress-bar');
+function lerp(a,b,t){return a+(b-a)*t;}
+function easeOut(t){return 1-Math.pow(1-t,3);}
+
+function getSectionData(){
+  const tops=Array.from(sections).map(s=>s.offsetTop);
+  const bots=tops.map((t,i)=>i<tops.length-1?tops[i+1]:document.body.scrollHeight);
+  for(let i=0;i<tops.length-1;i++){
+    if(scrollY<bots[i]){
+      const t=Math.min(Math.max(0,(scrollY-tops[i])/(bots[i]-tops[i])),1);
+      return {idx:i, t:easeOut(t)};
+    }
+  }
+  return {idx:tops.length-1, t:1};
+}
+
+// Current interpolated state — seeded from hero keyframe
+const cur={px:.55,py:.0,cx:-.35,cy:.28,cz:4.1,lx:.1,ly:.0,lz:.0,fov:44,yaw:-.04};
+let clock=0;
+
+function tick(){
+  requestAnimationFrame(tick);
+  clock+=.01;
+
+  const totalH=document.body.scrollHeight-window.innerHeight;
+  progressBar.style.width=(Math.min(scrollY/totalH,1)*100)+'%';
+
+  const {idx,t}=getSectionData();
+  const kA=kf[Math.min(idx,kf.length-1)];
+  const kB=kf[Math.min(idx+1,kf.length-1)];
+
+  const SPEED=.045;
+  const keys=['px','py','cx','cy','cz','lx','ly','lz','fov','yaw'];
+  keys.forEach(k=>{ const target=lerp(kA[k],kB[k],t); cur[k]=lerp(cur[k],target,SPEED); });
+
+  // Portrait group
+  portraitGroup.position.x = cur.px;
+  portraitGroup.position.y = cur.py + Math.sin(clock*.65)*.04;  // breathing float
+  portraitGroup.rotation.y = cur.yaw;
+
+  // Glow pulse — breathes between 0.6 and 0.85
+  if (glowMesh) glowMesh.material.opacity = 0.725 + Math.sin(clock * .8) * .125;
+
+  // Scanline time uniform
+  if (scanlineMat) scanlineMat.uniforms.uTime.value = clock;
+
+  // Orbit particles animation
+  for(let i=0;i<ORBIT_COUNT;i++){
+    orbitAng[i]+=orbitSpd[i]*.012;
+    orbitPos[i*3]   = Math.cos(orbitAng[i])*orbitRad[i] + cur.px;
+    orbitPos[i*3+1] = orbitY[i];
+    orbitPos[i*3+2] = Math.sin(orbitAng[i])*orbitRad[i];
+  }
+  orbitBuf.needsUpdate=true;
+
+  // Camera
+  const lookAt=new THREE.Vector3(cur.lx,cur.ly,cur.lz);
+  camera.position.set(cur.cx,cur.cy,cur.cz);
+  camera.lookAt(lookAt);
+  camera.fov=cur.fov;
+  camera.updateProjectionMatrix();
+
+  // Lights follow portrait
+  keyLight.position.set(cur.px+2.5, 2.5, 2);
+  rimLight.position.set(cur.px-2,  -1, -2);
+
+  // Sync camera panel tab with scroll
+  if(camPanel.classList.contains('open')){
+    const snap=Math.min(Math.round(idx+t), SNAMES.length-1);
+    if(snap!==activeTab){activeTab=snap; buildCamTabs(); buildCamControls();}
+  }
+
+  renderer.render(scene,camera);
+
+  // Dismiss loading screen after first render
+  if (!sceneReady) {
+    sceneReady = true;
+    const ls = document.getElementById('loading-screen');
+    setTimeout(() => {
+      ls.classList.add('fade-out');
+      setTimeout(() => ls.remove(), 950);
+    }, 700);
+  }
+}
+tick();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+</script>
+</body>
+</html>
