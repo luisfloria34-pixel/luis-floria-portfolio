@@ -281,20 +281,43 @@
 
     /* LOADING SCREEN */
     #loading-screen {
-      position:fixed; inset:0; z-index:9999; background:#0a0a0a;
+      position:fixed; inset:0; z-index:5000; background:#0a0a0a;
       display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px;
-      transition:opacity .9s cubic-bezier(.16,1,.3,1);
+      transition:opacity 0.8s ease;
     }
     #loading-screen.fade-out { opacity:0; pointer-events:none; }
     .loading-name {
       font-family:'Barlow Condensed',sans-serif; font-weight:900;
-      font-size:clamp(28px,5vw,64px); letter-spacing:.35em; text-transform:uppercase;
-      color:#E5E5E5; animation:loadPulse 1.8s ease-in-out infinite;
+      font-size:clamp(28px,5vw,64px); letter-spacing:.3em; text-transform:uppercase;
+      color:#E5E5E5;
     }
-    .loading-bar-wrap { width:120px; height:1px; background:rgba(229,229,229,.12); }
-    .loading-bar { height:1px; width:0; background:var(--accent); animation:loadBar 1.2s ease-in-out forwards; }
+    .loading-bar-wrap { width:200px; height:1px; background:rgba(229,229,229,.12); }
+    .loading-bar { height:1px; width:0; background:#2962FF; animation:loadBar 1.2s ease-in-out forwards; }
     @keyframes loadBar { to { width:100%; } }
-    @keyframes loadPulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+    /* FILM GRAIN */
+    #film-grain {
+      position:fixed; inset:0; z-index:3; pointer-events:none;
+      opacity:0.035; mix-blend-mode:overlay;
+    }
+    #grain-canvas { width:100%; height:100%; display:block; }
+
+    /* REVEAL ANIMATIONS */
+    .reveal {
+      opacity:0; transform:translateY(32px);
+      transition:opacity 0.9s cubic-bezier(.16,1,.3,1), transform 0.9s cubic-bezier(.16,1,.3,1);
+    }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* CURSOR GLOW */
+    #cursor-glow {
+      position:fixed; width:300px; height:300px; border-radius:50%;
+      background:radial-gradient(circle, rgba(41,98,255,0.08) 0%, transparent 70%);
+      pointer-events:none; z-index:0; transform:translate(-50%,-50%);
+      transition:left 0.15s ease, top 0.15s ease;
+      left:-300px; top:-300px;
+    }
+    @media (max-width:768px) { #cursor-glow { display:none; } }
 
     /* MOBILE */
     @media (max-width:768px) {
@@ -320,6 +343,9 @@
   </style>
 </head>
 <body>
+
+<div id="cursor-glow"></div>
+<div id="film-grain"><canvas id="grain-canvas"></canvas></div>
 
 <div id="loading-screen">
   <div class="loading-name">Luis Floria</div>
@@ -431,7 +457,7 @@
 
   <!-- ABOUT -->
   <section class="section" id="section-about">
-    <div class="about-content">
+    <div class="about-content reveal">
       <div class="section-tag">About</div>
       <h2 class="section-title">Born<br>Different.</h2>
       <p class="section-body">
@@ -447,7 +473,7 @@
 
   <!-- PROJECTS -->
   <section class="section" id="section-projects">
-    <div class="projects-wrapper">
+    <div class="projects-wrapper reveal">
       <div class="section-tag">Projects</div>
       <h2 class="section-title">What I<br>Build</h2>
       <div class="projects-grid" id="projects-grid"></div>
@@ -456,7 +482,7 @@
 
   <!-- SERVICES -->
   <section class="section" id="section-services">
-    <div class="services-content">
+    <div class="services-content reveal">
       <div class="section-tag" style="justify-content:flex-end">Services</div>
       <h2 class="section-title">What I<br>Offer</h2>
       <ul class="services-list">
@@ -473,13 +499,13 @@
   <!-- QUOTE -->
   <section class="section" id="section-quote">
     <div class="quote-mark">"</div>
-    <p class="quote-text">If you give up now, everyone who doubted you was right</p>
+    <p class="quote-text reveal">If you give up now, everyone who doubted you was right</p>
     <p class="quote-attr"><strong>Luis Floria</strong> — Builder · Developer · Founder</p>
   </section>
 
   <!-- CTA -->
   <section class="section" id="section-cta">
-    <div class="cta-content">
+    <div class="cta-content reveal">
       <p class="cta-label">Let's Build</p>
       <h2 class="cta-headline">
         <span class="line">Work</span>
@@ -625,6 +651,9 @@ function makeGlow(color='#2962FF', sz=512) {
   return new THREE.CanvasTexture(c);
 }
 
+// Track page load time for loading screen timing
+const _loadStart = performance.now();
+
 // Load portrait
 let portrait=null, glowMesh=null, scanlineMat=null;
 const texLoader = new THREE.TextureLoader();
@@ -682,17 +711,24 @@ texLoader.load('assets/portrait-hero.jpg', tex => {
   scanPlane.position.z = 0.025;
   portraitGroup.add(scanPlane);
 
-  // Thin blue border frame — 4 rectangles outlining the portrait
-  const pw = 2.2, ph = 2.93, bt = 0.016;
-  const bMat = new THREE.MeshBasicMaterial({color:0x2962FF,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false});
-  // top / bottom bars (full width)
-  [[0, ph/2],[0,-ph/2]].forEach(([x,y])=>{
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(pw,bt),bMat.clone()); m.position.set(x,y,0.03); portraitGroup.add(m);
-  });
-  // left / right bars (full height)
-  [[-pw/2,0],[pw/2,0]].forEach(([x,y])=>{
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(bt,ph),bMat.clone()); m.position.set(x,y,0.03); portraitGroup.add(m);
-  });
+  // Thin blue border frame — 4 rectangles, exact spec dimensions
+  const bMat = new THREE.MeshBasicMaterial({color:0x2962FF,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false});
+  // top bar
+  { const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.008),bMat.clone()); m.position.set(0, 1.475,0.02); portraitGroup.add(m); }
+  // bottom bar
+  { const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.008),bMat.clone()); m.position.set(0,-1.475,0.02); portraitGroup.add(m); }
+  // left bar
+  { const m=new THREE.Mesh(new THREE.PlaneGeometry(0.008,2.95),bMat.clone()); m.position.set(-1.11,0,0.02); portraitGroup.add(m); }
+  // right bar
+  { const m=new THREE.Mesh(new THREE.PlaneGeometry(0.008,2.95),bMat.clone()); m.position.set( 1.11,0,0.02); portraitGroup.add(m); }
+
+  // Dismiss loading screen: wait until 1.2s have elapsed from page load
+  const elapsed = performance.now() - _loadStart;
+  const delay = Math.max(0, 1200 - elapsed);
+  setTimeout(() => {
+    const ls = document.getElementById('loading-screen');
+    if (ls) { ls.classList.add('fade-out'); setTimeout(() => ls.remove(), 850); }
+  }, delay);
 
 }, undefined, () => {
   // Fallback if image fails to load
@@ -882,7 +918,7 @@ document.getElementById('cam-toggle').addEventListener('click',()=>{
 });
 
 // ── SCROLL / ANIMATION LOOP ───────────────────────────────────────────────
-let scrollY=0, sceneReady=false;
+let scrollY=0;
 const sections = document.querySelectorAll('.section');
 window.addEventListener('scroll',()=>{ scrollY=window.scrollY; updateNav(); },{passive:true});
 updateNav();
@@ -927,8 +963,7 @@ function tick(){
   portraitGroup.position.y = cur.py + Math.sin(clock*.65)*.04;  // breathing float
   portraitGroup.rotation.y = cur.yaw;
 
-  // Glow pulse — breathes between 0.6 and 0.85
-  if (glowMesh) glowMesh.material.opacity = 0.725 + Math.sin(clock * .8) * .125;
+  if (glowMesh) glowMesh.material.opacity = 0.6 + Math.sin(clock * 1.1) * 0.12;
 
   // Scanline time uniform
   if (scanlineMat) scanlineMat.uniforms.uTime.value = clock;
@@ -960,16 +995,6 @@ function tick(){
   }
 
   renderer.render(scene,camera);
-
-  // Dismiss loading screen after first render
-  if (!sceneReady) {
-    sceneReady = true;
-    const ls = document.getElementById('loading-screen');
-    setTimeout(() => {
-      ls.classList.add('fade-out');
-      setTimeout(() => ls.remove(), 950);
-    }, 700);
-  }
 }
 tick();
 
@@ -977,6 +1002,39 @@ window.addEventListener('resize',()=>{
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// ── FILM GRAIN ────────────────────────────────────────────────────────────
+(function(){
+  const gc = document.getElementById('grain-canvas');
+  const gx = gc.getContext('2d');
+  gc.width = 256; gc.height = 256;
+  function drawGrain() {
+    const img = gx.createImageData(256, 256);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = Math.random() * 255 | 0;
+      d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+    }
+    gx.putImageData(img, 0, 0);
+    requestAnimationFrame(drawGrain);
+  }
+  drawGrain();
+})();
+
+// ── REVEAL ANIMATIONS ────────────────────────────────────────────────────
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ── CURSOR GLOW ───────────────────────────────────────────────────────────
+const cursorGlow = document.getElementById('cursor-glow');
+document.addEventListener('mousemove', e => {
+  cursorGlow.style.left = e.clientX + 'px';
+  cursorGlow.style.top  = e.clientY + 'px';
 });
 
 </script>
