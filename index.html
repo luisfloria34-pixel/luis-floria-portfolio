@@ -839,25 +839,6 @@ const sceneCtrls = [
   {k:'fogDensity', lbl:'Fog Density',     min:0,  max:.2, step:.001},
 ];
 
-function buildScenePanel() {
-  const body=document.getElementById('scene-body'); body.innerHTML='';
-  sceneCtrls.forEach(ctrl => {
-    const g=document.createElement('div'); g.className='ctrl-group';
-    const l=document.createElement('label'); l.className='ctrl-label';
-    l.innerHTML=`${ctrl.lbl} <span id="sv-${ctrl.k}">${sv[ctrl.k].toFixed(2)}</span>`;
-    const s=document.createElement('input'); s.type='range'; s.className='ctrl-slider';
-    s.min=ctrl.min; s.max=ctrl.max; s.step=ctrl.step; s.value=sv[ctrl.k];
-    s.addEventListener('input',()=>{ sv[ctrl.k]=parseFloat(s.value); document.getElementById(`sv-${ctrl.k}`).textContent=sv[ctrl.k].toFixed(2); applyScene(); });
-    g.appendChild(l); g.appendChild(s); body.appendChild(g);
-  });
-}
-buildScenePanel();
-
-document.getElementById('scene-reset').addEventListener('click',()=>{ sv={...SD}; applyScene(); buildScenePanel(); });
-document.getElementById('scene-copy').addEventListener('click',()=>{
-  navigator.clipboard.writeText(JSON.stringify(sv,null,2)).catch(()=>{});
-  const b=document.getElementById('scene-copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy Values',1500);
-});
 
 // ── CAMERA KEYFRAMES ──────────────────────────────────────────────────────
 const SNAMES = ['Hero','About','Projects','Services','Quote','CTA'];
@@ -893,50 +874,6 @@ const CAM_CTRLS = [
   {k:'yaw',lbl:'Portrait Yaw',min:-Math.PI,max:Math.PI,step:.01},
 ];
 
-function buildCamTabs() {
-  const tabs=document.getElementById('cam-tabs'); tabs.innerHTML='';
-  SNAMES.forEach((n,i)=>{ const b=document.createElement('button'); b.className='tab-btn'+(i===activeTab?' active':''); b.textContent=n; b.addEventListener('click',()=>{ activeTab=i; buildCamTabs(); buildCamControls(); document.querySelectorAll('.section')[i]?.scrollIntoView({behavior:'smooth'}); }); tabs.appendChild(b); });
-}
-
-function buildCamControls() {
-  const body=document.getElementById('cam-body'); body.innerHTML='';
-  const k=kf[activeTab];
-  const bd=document.createElement('div'); bd.className='badge'; bd.textContent=SNAMES[activeTab]; body.appendChild(bd);
-  CAM_CTRLS.forEach(ctrl=>{
-    const g=document.createElement('div'); g.className='ctrl-group';
-    const l=document.createElement('label'); l.className='ctrl-label';
-    l.innerHTML=`${ctrl.lbl} <span id="cv-${ctrl.k}">${k[ctrl.k].toFixed(2)}</span>`;
-    const s=document.createElement('input'); s.type='range'; s.className='ctrl-slider';
-    s.min=ctrl.min; s.max=ctrl.max; s.step=ctrl.step; s.value=k[ctrl.k];
-    s.addEventListener('input',()=>{ kf[activeTab][ctrl.k]=parseFloat(s.value); document.getElementById(`cv-${ctrl.k}`).textContent=parseFloat(s.value).toFixed(2); });
-    g.appendChild(l); g.appendChild(s); body.appendChild(g);
-  });
-}
-
-buildCamTabs(); buildCamControls();
-
-document.getElementById('cam-reset').addEventListener('click',()=>{ kf[activeTab]={...KF_DEF[activeTab]}; buildCamControls(); });
-document.getElementById('cam-copy').addEventListener('click',()=>{
-  navigator.clipboard.writeText(JSON.stringify(kf[activeTab],null,2)).catch(()=>{});
-  const b=document.getElementById('cam-copy'); b.textContent='Copied!'; setTimeout(()=>b.textContent='Copy Values',1500);
-});
-
-// Panel toggles
-const scenePanel=document.getElementById('scene-panel');
-const camPanel  =document.getElementById('cam-panel');
-const sideTog   =document.getElementById('side-toggles');
-document.getElementById('scene-toggle').addEventListener('click',()=>{
-  const open=scenePanel.classList.toggle('open');
-  document.getElementById('scene-toggle').classList.toggle('active-panel',open);
-  sideTog.classList.toggle('open',open);
-  if(open){camPanel.classList.remove('open'); document.getElementById('cam-toggle').classList.remove('active-panel');}
-});
-document.getElementById('cam-toggle').addEventListener('click',()=>{
-  const open=camPanel.classList.toggle('open');
-  document.getElementById('cam-toggle').classList.toggle('active-panel',open);
-  sideTog.classList.toggle('open',open);
-  if(open){scenePanel.classList.remove('open'); document.getElementById('scene-toggle').classList.remove('active-panel');}
-});
 
 // ── SCROLL / ANIMATION LOOP ───────────────────────────────────────────────
 let scrollY=0;
