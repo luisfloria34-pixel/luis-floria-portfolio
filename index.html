@@ -625,8 +625,8 @@ const _loadStart = performance.now();
 // ── PORTRAIT — canvas background removal + premium treatment ────────────
 let portrait=null, glowMesh=null, scanlineMat=null;
 
-function buildPortraitScene(processedCanvas) {
-  const tex = new THREE.CanvasTexture(processedCanvas);
+function buildPortraitScene(processedCanvas, preloadedTex) {
+  const tex = preloadedTex || new THREE.CanvasTexture(processedCanvas);
   tex.colorSpace = THREE.SRGBColorSpace;
 
   const PW = 2.2, PH = 2.93;
@@ -711,40 +711,12 @@ function buildPortraitScene(processedCanvas) {
   }, Math.max(0, 1200 - elapsed));
 }
 
-// Load portrait-alt.jpg, crop to subject area, remove white background
-(function loadPortrait() {
-  const img = new Image();
-  img.onload = () => {
-    // Crop: left 52% of landscape image captures the subject in portrait orientation
-    const sw = Math.floor(img.naturalWidth * 0.52);
-    const sh = img.naturalHeight;
-    const c = document.createElement('canvas');
-    c.width = sw; c.height = sh;
-    const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0, sw, sh, 0, 0, sw, sh);
-
-    // Luminance-based background removal
-    const id = ctx.getImageData(0, 0, sw, sh);
-    const d = id.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const lum = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]) / 255;
-      if (lum > 0.83) {
-        d[i+3] = 0;
-      } else if (lum > 0.66) {
-        // Soft feathered edge
-        d[i+3] = Math.floor(((0.83 - lum) / 0.17) * 255);
-      }
-      // Cinematic grade: slight blue shadow push on dark areas
-      if (lum < 0.35 && d[i+3] > 100) {
-        d[i+2] = Math.min(255, d[i+2] + 18);
-        d[i]   = Math.max(0,   d[i]   - 8);
-      }
-    }
-    ctx.putImageData(id, 0, 0);
-    buildPortraitScene(c);
-  };
-  img.onerror = () => {
-    // Fallback: blue icosahedron
+// Load portrait directly — already cinematic-graded, no canvas processing needed
+new THREE.TextureLoader().load(
+  'assets/portrait-hero.jpg',
+  (tex) => { buildPortraitScene(null, tex); },
+  undefined,
+  () => {
     portrait = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.2,1),
       new THREE.MeshStandardMaterial({color:0x2962FF, roughness:.3, metalness:.7})
@@ -755,9 +727,8 @@ function buildPortraitScene(processedCanvas) {
       const ls = document.getElementById('loading-screen');
       if (ls) { ls.classList.add('fade-out'); setTimeout(() => ls.remove(), 850); }
     }, Math.max(0, 1200 - elapsed));
-  };
-  img.src = 'assets/portrait-alt.jpg';
-})();
+  }
+);
 
 // Stars (background particles)
 const STAR_COUNT = 2400;
